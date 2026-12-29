@@ -1,0 +1,9 @@
+﻿# Notes, Attachments, Dependencies, and Reports
+
+Notes use `GET/POST /api/notes` and `PATCH/DELETE /api/notes/:id`. Each note is user-scoped and may attach to a task. Attachments use `POST /api/attachments` with multipart form fields containing encrypted `file`, crypto metadata, and exactly one parent ID. `GET/DELETE /api/attachments/:id` checks ownership before proxying to Telegram. The allowlist is PDF, PNG/JPEG, TXT, CSV, DOC, and DOCX, up to 10 MiB plaintext.
+
+Dependencies use `GET/POST /api/tasks/:id/dependencies` and `DELETE /api/tasks/:id/dependencies/:prerequisiteId`. Creation checks ownership and uses a recursive CTE to reject cycles. Completion remains allowed when prerequisites are incomplete.
+
+`GET /api/reports` returns completed-this-week, active, and overdue counts. Mini App settings expose timezone/calendar choices, notes and reports panels; task actions expose dependency and attachment controls. Account export/deletion and complete report charts remain part of production hardening.
+
+Files are encrypted client-side with AES-256-GCM using a per-file random salt and IV and PBKDF2-HMAC-SHA-256 (600,000 iterations) from a user passphrase. The Worker and Telegram channel receive ciphertext only. The passphrase is never persisted; losing it makes files unrecoverable. Telegram Bot API currently documents 50 MB uploads and 20 MB downloads; the 10 MiB plaintext cap plus the AES-GCM tag stays below both. `deleteMessage` only deletes messages less than 48 hours old, so delayed account deletion removes D1 data and attempts message deletion but cannot guarantee that channel copies are gone. Legacy R2 metadata is retained by migration 0008, but old object bytes need to be downloaded from the previous R2 deployment and re-uploaded through the encrypted UI; legacy rows cannot be deleted from this deployment after the old storage binding is removed.

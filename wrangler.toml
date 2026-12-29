@@ -1,0 +1,21 @@
+﻿name = "telegram-task-manager"
+main = "src/index.ts"
+compatibility_date = "2026-12-28"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "task-manager"
+database_id = "c045bdb6-6f50-480d-8bf1-744c1915897d"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+APP_ENV = "production"
+MINI_APP_URL = "https://telegram-task-manager.my-task-manager-app.workers.dev"
